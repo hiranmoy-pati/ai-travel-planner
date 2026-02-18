@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Travel Planner</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #6b74e6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .box {
+            background: white;
+            padding: 25px;
+            width: 420px;
+            border-radius: 10px;
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+        }
+        button {
+            background: #6b74e6;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .day {
+            background: #f2f2f2;
+            padding: 8px;
+            margin-top: 5px;
+            border-radius: 5px;
+        }
+        .warning {
+            background: #fff3cd;
+            padding: 8px;
+            margin-top: 8px;
+            border-radius: 5px;
+        }
+        .ai {
+            font-style: italic;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>🧳 AI Travel Planner</h2>
+
+    <input id="city" placeholder="City">
+    <input id="days" type="number" placeholder="Days">
+    <input id="budget" type="number" placeholder="Budget">
+
+    <button onclick="getPlan()">Get Plan</button>
+    <button onclick="downloadPDF()">Download PDF</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+function getPlan() {
+    const city = document.getElementById("city").value;
+    const days = document.getElementById("days").value;
+    const budget = document.getElementById("budget").value;
+
+    if (!city || !days || !budget) {
+        document.getElementById("result").innerHTML = "⚠️ সব ফিল্ড পূরণ করো";
+        return;
+    }
+
+    fetch(`/plan?city=${city}&days=${days}&budget=${budget}`)
+        .then(res => res.json())
+        .then(data => {
+            let html = `
+                <div class="ai">🤖 ${data.ai_message}</div>
+                <div class="warning">${data.warning}</div>
+                <br>
+            `;
+
+            data.itinerary.forEach(i => {
+                html += `
+                    <div class="day">
+                        <b>${i.day}</b><br>
+                        ${i.activity}<br>
+                        <small>${i.budget}</small>
+                    </div>
+                `;
+            });
+
+            document.getElementById("result").innerHTML = html;
+        })
+        .catch(() => {
+            document.getElementById("result").innerHTML = "❌ Server error";
+        });
+}
+
+function downloadPDF() {
+    const city = document.getElementById("city").value;
+    const days = document.getElementById("days").value;
+    const budget = document.getElementById("budget").value;
+
+    window.open(`/download-pdf?city=${city}&days=${days}&budget=${budget}`);
+}
+</script>
+
+</body>
+</html>
